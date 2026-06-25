@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Dungeon Loot Splitter: a state-driven loot tracker that persists locally and can sync its state to and load it from an external server while keeping state as the single source of truth.">
+    <meta name="author" content="Juntao Zhong">
+    <meta name="keywords" content="loot splitter, JavaScript, fetch, localStorage, state sync, DOM">
+    <title>Dungeon Loot Splitter</title>
+    <link rel="stylesheet" href="css/style.css">
+  </head>
+
+  <body>
+    <header class="site-header">
+      <h1>Dungeon Loot Splitter</h1>
+    </header>
+
+    <main class="layout">
+      <section class="panel" aria-labelledby="party-heading">
+        <h2 id="party-heading">Party Setup</h2>
+        <div class="field">
+          <label for="partySize">Number of Party Members:</label>
+          <input type="number" id="partySize" min="1" step="1" value="1">
+        </div>
+        <p id="partyMessage" class="message" role="alert" aria-live="assertive"></p>
+        <button type="button" id="resetBtn" class="button-secondary">Reset All</button>
+      </section>
+
+      <section class="panel" aria-labelledby="add-heading">
+        <h2 id="add-heading">Add Loot</h2>
+        <div class="field">
+          <label for="lootName">Loot Name:</label>
+          <input type="text" id="lootName" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="lootValue">Loot Value:</label>
+          <input type="number" id="lootValue" min="0" step="0.01">
+        </div>
+        <div class="field">
+          <label for="lootQuantity">Quantity:</label>
+          <input type="number" id="lootQuantity" min="1" step="1" value="1">
+        </div>
+        <button type="button" id="addLootBtn" class="button">Add Loot</button>
+        <p id="lootMessage" class="message" role="alert" aria-live="assertive"></p>
+      </section>
+
+      <section class="panel" aria-labelledby="list-heading">
+        <h2 id="list-heading">Loot List</h2>
+        <p id="noLootMessage" class="empty-message">No loot added.</p>
+        <div class="loot-table hidden" id="lootTable">
+          <div class="loot-header">Name</div>
+          <div class="loot-header">Value</div>
+          <div class="loot-header">Quantity</div>
+          <div class="loot-header">Remove</div>
+          <div id="lootRows"></div>
+        </div>
+        <p class="total-row hidden" id="totalRow">Total Loot: $<span id="totalLoot">0.00</span></p>
+      </section>
+
+      <section class="panel" aria-labelledby="split-heading">
+        <h2 id="split-heading">Split Loot</h2>
+        <button type="button" id="splitLootBtn" class="button" disabled>Split Loot</button>
+        <div class="results hidden" id="splitResults">
+          <p>Total Loot: $<span id="splitTotalLoot">0.00</span></p>
+          <p>Loot Per Party Member: $<span id="lootPerMember">0.00</span></p>
+        </div>
+      </section>
+
+      <section class="panel server-panel" aria-labelledby="server-heading">
+        <h2 id="server-heading">Server Sync</h2>
+        <div class="server-actions">
+          <button type="button" id="syncBtn" class="button">Sync to Server</button>
+          <button type="button" id="loadBtn" class="button">Load from Server</button>
+        </div>
+        <p id="serverMessage" class="server-message" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="panel reflection" aria-labelledby="logic-heading">
+        <h2 id="logic-heading">Logic Explanation</h2>
+        <p>
+          The loot array and party size are the single source of truth. Every number on
+          screen is recomputed from them by updateUI(), and the state is also persisted
+          to localStorage so it survives a refresh.
+        </p>
+        <p>
+          The server is a storage boundary, not a source of truth. Sync to Server sends a
+          read-only copy of the current state with a POST request and never mutates state
+          or re-renders. Load from Server fetches a saved copy, but the data is verified
+          item by item before any value is assigned, so the server can never inject
+          something validation would reject.
+        </p>
+        <p>
+          External load follows a strict order: fetch, verify, assign, save locally, then
+          updateUI(). Local persistence is kept alongside the server, not replaced by it.
+          If a request fails or returns invalid or empty data, the in-memory state is left
+          exactly as it was.
+        </p>
+      </section>
+    </main>
+
+    <script src="js/script.js"></script>
+  </body>
+</html>
